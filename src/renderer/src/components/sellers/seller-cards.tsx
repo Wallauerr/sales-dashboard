@@ -28,15 +28,6 @@ interface Props {
   disabled: number
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(w => w[0] ?? '')
-    .join('')
-    .toUpperCase()
-}
-
 export function SellerCards({
   year,
   sellers,
@@ -127,4 +118,13 @@ export function SellerCards({
       </PopoverContent>
     </Popover>
   )
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(w => w[0] ?? '')
+    .join('')
+    .toUpperCase()
 }
