@@ -23,7 +23,7 @@ import { HistoryTab } from '@/components/history/history-tab'
 import { buildKpis, periodLabel } from '@/components/kpi/build-kpis'
 import { KpiCard } from '@/components/kpi/kpi-card'
 import { ReleaseNotesDialog } from '@/components/release-notes'
-import { Retrospective } from '@/components/retrospective'
+import { Retrospective } from '@/components/retrospective/retrospective'
 import { SellerCards } from '@/components/sellers/seller-cards'
 import { TitleBar } from '@/components/title-bar'
 import {
