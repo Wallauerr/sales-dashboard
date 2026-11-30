@@ -33,28 +33,11 @@ import type {
 } from '../../../../shared/types'
 import { MONTHS } from '../../../../shared/types'
 
-function parseDraft(value: string): number | null {
-  const parsed = brlDraftSchema.safeParse(value)
-  return parsed.success ? parsed.data : NaN
-}
-
-function parsePctDraft(value: string): number | null {
-  const parsed = pctDraftSchema.safeParse(value)
-  return parsed.success ? parsed.data : NaN
-}
-
 interface GoalShape {
   unit: GoalUnit
   percent: number | null
   annual: number | null
   months: Partial<Record<Month, number>>
-}
-
-function shapesDiffer(a: GoalShape, b: GoalShape): boolean {
-  if (a.unit !== b.unit) return true
-  if (a.percent !== b.percent) return true
-  if (a.annual !== b.annual) return true
-  return overridesDiffer(a.months, b.months)
 }
 
 export function ConfigTab({
@@ -445,6 +428,23 @@ export function ConfigTab({
       ) : null}
     </div>
   )
+}
+
+function parseDraft(value: string): number | null {
+  const parsed = brlDraftSchema.safeParse(value)
+  return parsed.success ? parsed.data : NaN
+}
+
+function parsePctDraft(value: string): number | null {
+  const parsed = pctDraftSchema.safeParse(value)
+  return parsed.success ? parsed.data : NaN
+}
+
+function shapesDiffer(a: GoalShape, b: GoalShape): boolean {
+  if (a.unit !== b.unit) return true
+  if (a.percent !== b.percent) return true
+  if (a.annual !== b.annual) return true
+  return overridesDiffer(a.months, b.months)
 }
 
 function UnitSwitch({

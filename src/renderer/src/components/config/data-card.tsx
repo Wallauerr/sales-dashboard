@@ -43,20 +43,6 @@ interface Props {
 
 const CONFIRM_WORD = 'ZERAR'
 
-function SaleField({ label, value }: { label: string; value: string }) {
-  const text = value.trim() || '—'
-  return (
-    <div>
-      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
-        {label}
-      </dt>
-      <dd className="truncate" title={text}>
-        {text}
-      </dd>
-    </div>
-  )
-}
-
 export function DataCard({ onChanged }: Props) {
   const api = window.api
   const [stats, setStats] = useState<DbStats | null>(null)
@@ -449,5 +435,19 @@ export function DataCard({ onChanged }: Props) {
         />
       </CardContent>
     </Card>
+  )
+}
+
+function SaleField({ label, value }: { label: string; value: string }) {
+  const text = value.trim() || '—'
+  return (
+    <div>
+      <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+        {label}
+      </dt>
+      <dd className="truncate" title={text}>
+        {text}
+      </dd>
+    </div>
   )
 }
