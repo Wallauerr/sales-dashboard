@@ -32,15 +32,6 @@ interface Props {
   onToggle: (seller: string, disable: boolean) => Promise<void>
 }
 
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(w => w[0] ?? '')
-    .join('')
-    .toUpperCase()
-}
-
 export function SellersCard({
   active,
   disabled,
@@ -121,6 +112,7 @@ export function SellersCard({
                         size="icon"
                         variant="ghost"
                         title="Remover foto"
+                        aria-label={`Remover foto de ${v}`}
                         disabled={busy === `photo:${v}`}
                         onClick={() =>
                           void run(`photo:${v}`, () => onRemove(v))
@@ -134,6 +126,7 @@ export function SellersCard({
                       variant="ghost"
                       className="shrink-0 text-destructive"
                       title="Desativar vendedor"
+                      aria-label={`Desativar vendedor ${v}`}
                       disabled={busy === `toggle:${v}`}
                       onClick={() =>
                         void run(`toggle:${v}`, () => onToggle(v, true))
@@ -187,4 +180,13 @@ export function SellersCard({
       </CardContent>
     </Card>
   )
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(w => w[0] ?? '')
+    .join('')
+    .toUpperCase()
 }

@@ -13,6 +13,43 @@ import { Switch } from '@/components/ui/switch'
 import { errorMessage } from '@/lib/errors'
 import type { AutoStartView } from '../../../../shared/types'
 
+export function PreferencesCard({
+  onResetLayout,
+}: {
+  onResetLayout: () => void
+}) {
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle>Preferências</CardTitle>
+        <CardDescription>
+          Comportamento do app neste computador.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="p-0">
+        <div className="divide-y border-t">
+          <AutoStartRow />
+          <SettingRow
+            icon={LayoutDashboardIcon}
+            title="Layout da dashboard"
+            description="Volta a posição e o tamanho padrão dos cartões."
+            control={
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onResetLayout}>
+                <RotateCcwIcon />
+                Restaurar padrão
+              </Button>
+            }
+          />
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
 function SettingRow({
   icon: Icon,
   title,
@@ -99,42 +136,5 @@ function AutoStartRow() {
         />
       }
     />
-  )
-}
-
-export function PreferencesCard({
-  onResetLayout,
-}: {
-  onResetLayout: () => void
-}) {
-  return (
-    <Card>
-      <CardHeader className="pb-3">
-        <CardTitle>Preferências</CardTitle>
-        <CardDescription>
-          Comportamento do app neste computador.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="p-0">
-        <div className="divide-y border-t">
-          <AutoStartRow />
-          <SettingRow
-            icon={LayoutDashboardIcon}
-            title="Layout da dashboard"
-            description="Volta a posição e o tamanho padrão dos cartões."
-            control={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={onResetLayout}>
-                <RotateCcwIcon />
-                Restaurar padrão
-              </Button>
-            }
-          />
-        </div>
-      </CardContent>
-    </Card>
   )
 }

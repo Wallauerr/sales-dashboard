@@ -3,6 +3,31 @@ import { useLayoutEffect, useRef } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
+export function KpiCard({
+  title,
+  value,
+  hint,
+  className,
+}: {
+  title: string
+  value: string
+  hint?: string
+  className?: string
+}) {
+  return (
+    <Card className={cn('min-w-0 gap-1 py-2', className)}>
+      <CardHeader className="px-3 pb-0">
+        <CardTitle className="text-xs leading-tight font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="min-w-0 px-3 pb-1">
+        <KpiCardValue value={value} hint={hint} />
+      </CardContent>
+    </Card>
+  )
+}
+
 function KpiCardValue({ value, hint }: { value: string; hint?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
 
@@ -40,30 +65,5 @@ function KpiCardValue({ value, hint }: { value: string; hint?: string }) {
         </span>
       ) : null}
     </div>
-  )
-}
-
-export function KpiCard({
-  title,
-  value,
-  hint,
-  className,
-}: {
-  title: string
-  value: string
-  hint?: string
-  className?: string
-}) {
-  return (
-    <Card className={cn('min-w-0 gap-1 py-2', className)}>
-      <CardHeader className="px-3 pb-0">
-        <CardTitle className="text-xs leading-tight font-medium text-muted-foreground">
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="min-w-0 px-3 pb-1">
-        <KpiCardValue value={value} hint={hint} />
-      </CardContent>
-    </Card>
   )
 }

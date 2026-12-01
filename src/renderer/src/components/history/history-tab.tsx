@@ -24,20 +24,6 @@ import { fileName, MONTH_LABEL, statusLabel } from '@/lib/labels'
 import { cn } from '@/lib/utils'
 import type { CodeHistory, ImportRecord, Month } from '../../../../shared/types'
 
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <Badge
-      variant={status === 'Pedido Faturado' ? 'secondary' : 'outline'}
-      className={cn(
-        'font-normal',
-        status === 'Pedido Faturado' && 'bg-chart-5/20 text-chart-5',
-        status === 'Pedido' && 'bg-chart-2/20 text-chart-2',
-      )}>
-      {statusLabel(status)}
-    </Badge>
-  )
-}
-
 export function HistoryTab({
   reloadKey,
   months,
@@ -336,5 +322,19 @@ export function HistoryTab({
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+function StatusBadge({ status }: { status: string }) {
+  return (
+    <Badge
+      variant={status === 'Pedido Faturado' ? 'secondary' : 'outline'}
+      className={cn(
+        'font-normal',
+        status === 'Pedido Faturado' && 'bg-chart-5/20 text-chart-5',
+        status === 'Pedido' && 'bg-chart-2/20 text-chart-2',
+      )}>
+      {statusLabel(status)}
+    </Badge>
   )
 }

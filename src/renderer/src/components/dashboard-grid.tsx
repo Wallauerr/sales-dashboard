@@ -35,24 +35,6 @@ const FALLBACK_ITEM: Omit<LayoutItem, 'i'> = {
   minH: 5,
 }
 
-function gridItemKeys(children: ReactNode): string[] {
-  return (Array.isArray(children) ? children : [children])
-    .filter(
-      (child): child is ReactElement =>
-        isValidElement(child) && child.key != null,
-    )
-    .map(child => String(child.key))
-}
-
-function layoutFor(keys: string[], stored: Layout): Layout {
-  const saved = new Map(stored.map(item => [item.i, item]))
-  const fallback = new Map(DEFAULT_DASHBOARD_LAYOUT.map(item => [item.i, item]))
-  return keys.map((key, index) => {
-    const item = saved.get(key) ?? fallback.get(key)
-    return item ? { ...item, i: key } : { i: key, ...FALLBACK_ITEM, y: index }
-  })
-}
-
 export function DashboardGrid({
   children,
   resetKey,
@@ -93,4 +75,22 @@ export function DashboardGrid({
       {children}
     </DashboardGridLayout>
   )
+}
+
+function gridItemKeys(children: ReactNode): string[] {
+  return (Array.isArray(children) ? children : [children])
+    .filter(
+      (child): child is ReactElement =>
+        isValidElement(child) && child.key != null,
+    )
+    .map(child => String(child.key))
+}
+
+function layoutFor(keys: string[], stored: Layout): Layout {
+  const saved = new Map(stored.map(item => [item.i, item]))
+  const fallback = new Map(DEFAULT_DASHBOARD_LAYOUT.map(item => [item.i, item]))
+  return keys.map((key, index) => {
+    const item = saved.get(key) ?? fallback.get(key)
+    return item ? { ...item, i: key } : { i: key, ...FALLBACK_ITEM, y: index }
+  })
 }
