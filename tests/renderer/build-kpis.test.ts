@@ -103,6 +103,67 @@ describe('buildKpis', () => {
     expect(kpis[5].hint).toBe('vendas no ano')
   })
 
+  it('run-rate não considera dezembro no ano corrente antes do fim do mês', async () => {
+    const db = SalesDatabase.open(new DatabaseSync(':memory:'))
+    await importWorkbook(
+      db,
+      writeWorkbook([
+        makeSaleRow({
+          code: 'y2025',
+          year: 2025,
+          month: 0,
+          seller: 'Ana',
+          value: 1000,
+          status: 'Pedido Faturado',
+        }),
+        makeSaleRow({
+          code: 'j',
+          year: 2026,
+          month: 0,
+          seller: 'Ana',
+          value: 1000000,
+          status: 'Pedido Faturado',
+        }),
+        makeSaleRow({
+          code: 'n',
+          year: 2026,
+          month: 10,
+          seller: 'Ana',
+          value: 10000000,
+          status: 'Pedido Faturado',
+        }),
+        makeSaleRow({
+          code: 'd',
+          year: 2026,
+          month: 11,
+          seller: 'Ana',
+          value: 500000,
+          status: 'Pedido Faturado',
+        }),
+      ]),
+    )
+    const now = new Date()
+    const snap = getSnapshot(db, 2026)
+    const { kpis } = buildKpis({
+      year: 2026,
+      months: [],
+      sellers: [],
+      snap,
+    })
+    const runRate = kpis.find(k => k.title === 'Projeção (run-rate)')
+    expect(runRate).toBeDefined()
+    if (now.getFullYear() < 2026) {
+      expect(runRate?.value).toBe('R$\u00A013.800.000')
+      expect(runRate?.hint).toContain('12 meses')
+    } else if (now.getFullYear() === 2026) {
+      expect(runRate?.value).toBe('R$\u00A012.545.455')
+      expect(runRate?.hint).toContain('11 meses')
+    } else {
+      expect(runRate?.value).toBe('R$\u00A013.800.000')
+      expect(runRate?.hint).toContain('12 meses')
+    }
+  })
+
   it('hint da meta anual acompanha a origem manual', async () => {
     const db = await goalSnapshot()
     db.setAnnualGoal(2026, 4600)
