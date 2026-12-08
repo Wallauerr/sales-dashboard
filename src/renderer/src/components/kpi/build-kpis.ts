@@ -75,11 +75,24 @@ export function buildKpis({
     return 0
   })()
 
+  const now = new Date()
+  const elapsedCap =
+    year < now.getFullYear()
+      ? 12
+      : year === now.getFullYear()
+        ? now.getMonth()
+        : null
+  const runRateElapsed =
+    elapsedCap === null ? null : Math.min(monthsWithData, elapsedCap)
   const runRate =
-    !monthActive && !sellerActive && snap.periodTotal > 0 && monthsWithData > 0
+    !monthActive &&
+    !sellerActive &&
+    snap.periodTotal > 0 &&
+    runRateElapsed !== null &&
+    runRateElapsed > 0
       ? {
-          projection: (snap.periodTotal / monthsWithData) * 12,
-          elapsed: monthsWithData,
+          projection: (snap.periodTotal / runRateElapsed) * 12,
+          elapsed: runRateElapsed,
         }
       : null
 
