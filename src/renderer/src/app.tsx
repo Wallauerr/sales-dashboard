@@ -10,7 +10,7 @@ import {
   funnelItems,
   HorizontalBars,
 } from '@/components/charts/horizontal-bars'
-import { regionBarData } from '@/components/charts/region-bars'
+
 import { ConfigTab } from '@/components/config/config-tab'
 import { DataCard } from '@/components/config/data-card'
 import { PreferencesCard } from '@/components/config/preferences-card'
@@ -606,13 +606,29 @@ export function App() {
                     title="Regiões"
                     contentClassName="flex-row items-stretch gap-3">
                     <HorizontalBars
-                      data={regionBarData(snap)}
+                      data={snap.byRegion.map(region => ({
+                        label: `${region.region} · ${pct(region.share)}`,
+                        value: region.value,
+                        color:
+                          region.region === 'Norte'
+                            ? chartColor(1)
+                            : region.region === 'Nordeste'
+                              ? chartColor(4)
+                              : region.region === 'Centro-Oeste'
+                                ? chartColor(3)
+                                : region.region === 'Sudeste'
+                                  ? chartColor(2)
+                                  : region.region === 'Sul'
+                                    ? chartColor(5)
+                                    : 'var(--muted-foreground)',
+                      }))}
                       valueFormat={brl0}
                       labelWidth={128}
                       className="w-auto min-w-0"
                     />
                     <BrazilMap
-                      rows={snap.byState}
+                      rows={snap.byRegion}
+                      mode="region"
                       className="w-[52%] max-w-[300px] min-w-[180px] shrink-0"
                     />
                   </ChartCard>
@@ -622,7 +638,7 @@ export function App() {
                     headerClassName="card-drag-handle cursor-move"
                     title="Estados">
                     <HorizontalBars
-                      data={snap.byState.slice(0, 8).map(e => ({
+                      data={snap.byState.slice(0, 12).map(e => ({
                         label: `${e.state} · ${pct(e.share)}`,
                         value: e.value,
                         color: chartColor(2),
