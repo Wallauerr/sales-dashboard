@@ -1,102 +1,63 @@
-import { canonicalState } from '../../../shared/states'
-import brazilGeoJson from '../assets/brazil-ufs.json'
-
-type Position = [number, number]
-type Ring = Position[]
-type Polygon = Ring[]
-type MultiPolygon = Polygon[]
-
-interface StateFeature {
-  properties: {
-    sigla: string
-    centroid: Position
-  }
-  geometry:
-    | { type: 'Polygon'; coordinates: Polygon }
-    | { type: 'MultiPolygon'; coordinates: MultiPolygon }
-}
-
-interface StateCollection {
-  features: StateFeature[]
-}
-
-export interface MapPoint {
+export type StateValue = { state: string; value: number; share: number }
+export type RegionValue = { region: string; value: number; share: number }
+export type StateBubble = {
   x: number
   y: number
-}
-
-export interface MapState {
-  uf: string
-  centroid: MapPoint
-  polygons: MapPoint[][][]
-}
-
-export interface StateValue {
-  state: string
-  value: number
-  share: number
-}
-
-export interface StateBubble extends MapPoint {
+  z: number
   uf: string
   value: number
   share: number
 }
 
-const collection = brazilGeoJson as unknown as StateCollection
-const meanLatitude =
-  collection.features.reduce(
-    (total, feature) => total + feature.properties.centroid[1],
-    0,
-  ) / collection.features.length
-const longitudeScale = Math.cos((meanLatitude * Math.PI) / 180)
+import mapData from '@/assets/brazil-ufs.json'
 
-function project([longitude, latitude]: Position): MapPoint {
-  return { x: longitude * longitudeScale, y: latitude }
+export const BRAZIL_BOUNDS = mapData.brazilBounds as {
+  minX: number
+  minY: number
+  maxX: number
+  maxY: number
 }
+export const MAP_STATES = mapData.states as Array<{
+  uf: string
+  centroid: { x: number; y: number }
+  polygons: number[][][][]
+}>
 
-function polygonsOf(feature: StateFeature): Polygon[] {
-  return feature.geometry.type === 'Polygon'
-    ? [feature.geometry.coordinates]
-    : feature.geometry.coordinates
-}
-
-export const MAP_STATES: MapState[] = collection.features.map(feature => ({
-  uf: feature.properties.sigla,
-  centroid: project(feature.properties.centroid),
-  polygons: polygonsOf(feature).map(polygon =>
-    polygon.map(ring => ring.map(project)),
-  ),
-}))
-
-const centroids = Object.fromEntries(
+const STATE_CENTROIDS = Object.fromEntries(
   MAP_STATES.map(state => [state.uf, state.centroid]),
-) as Record<string, MapPoint | undefined>
-
-const points = MAP_STATES.flatMap(state =>
-  state.polygons.flatMap(polygon => polygon.flat()),
 )
 
-export const BRAZIL_BOUNDS = {
-  minX: Math.min(...points.map(point => point.x)),
-  maxX: Math.max(...points.map(point => point.x)),
-  minY: Math.min(...points.map(point => point.y)),
-  maxY: Math.max(...points.map(point => point.y)),
-}
+import { canonicalState } from '../../../shared/states'
 
 export function stateBubbles(rows: StateValue[]): StateBubble[] {
   return rows.flatMap(row => {
     const uf = canonicalState(row.state)
-    const centroid = centroids[uf]
+    const centroid = STATE_CENTROIDS[uf]
     if (!centroid || row.value <= 0) return []
-    return [{ uf, value: row.value, share: row.share, ...centroid }]
+    return [
+      {
+        uf,
+        value: row.value,
+        share: row.share,
+        x: centroid.x,
+        y: centroid.y,
+        z: row.value,
+      },
+    ]
   })
 }
 
 export function unmappedStateValue(rows: StateValue[]): number {
   return rows.reduce(
-    (total, row) =>
-      centroids[canonicalState(row.state)] ? total : total + row.value,
+    (total, row) => (STATE_CENTROIDS[row.state] ? total : total + row.value),
     0,
   )
+}
+
+export const REGION_FILL: Record<string, string> = {
+  Norte: 'var(--chart-1)',
+  Nordeste: 'var(--chart-2)',
+  'Centro-Oeste': 'var(--chart-3)',
+  Sudeste: 'var(--chart-4)',
+  Sul: 'var(--chart-5)',
 }
