@@ -8,32 +8,21 @@ import {
   ZAxis,
 } from 'recharts'
 
-import {
-  type ChartConfig,
-  ChartContainer,
-  ChartTooltip,
-} from '@/components/ui/chart'
+import { type ChartConfig, ChartContainer } from '@/components/ui/chart'
 import {
   BRAZIL_BOUNDS,
   MAP_STATES,
-  type MapPoint,
-  type StateBubble,
-  type StateValue,
-  stateBubbles,
-  unmappedStateValue,
+  mapPoints,
+  REGION_FILL,
+  type RegionValue,
+  unmappedRegionValue,
 } from '@/lib/brazil-map'
-import { brl0, brlCompact, pct } from '@/lib/format'
+import { brlCompact } from '@/lib/format'
 import { cn } from '@/lib/utils'
-
-interface StateTooltipProps {
-  active?: boolean
-  payload?: { payload?: StateBubble }[]
-  valueFormat: (value: number) => string
-}
+import { canonicalRegion } from '../../../../shared/states'
 
 interface BrazilMapProps {
-  rows: StateValue[]
-  valueFormat?: (value: number) => string
+  rows: RegionValue[]
   className?: string
 }
 
@@ -41,13 +30,13 @@ const config = {
   value: { label: 'Faturamento', color: 'var(--primary)' },
 } satisfies ChartConfig
 
-export function BrazilMap({
-  rows,
-  valueFormat = brl0,
-  className,
-}: BrazilMapProps) {
-  const data = stateBubbles(rows)
-  const unmapped = unmappedStateValue(rows)
+function regionOfUf(uf: string): string {
+  return canonicalRegion(uf, '')
+}
+
+export function BrazilMap({ rows, className }: BrazilMapProps) {
+  const data = mapPoints(rows)
+  const unmapped = unmappedRegionValue(rows)
 
   return (
     <div
@@ -74,16 +63,13 @@ export function BrazilMap({
             />
             <ZAxis type="number" dataKey="value" range={[36, 480]} />
             <MapBackground />
-            <ChartTooltip
-              cursor={false}
-              content={<StateTooltip valueFormat={valueFormat} />}
-            />
             <Scatter
               data={data}
-              fill="var(--primary)"
-              fillOpacity={0.5}
-              stroke="var(--primary)"
-              strokeWidth={1}
+              fill="transparent"
+              fillOpacity={0}
+              stroke="transparent"
+              strokeWidth={0}
+              isAnimationActive={false}
             />
           </ScatterChart>
         </ChartContainer>
@@ -91,7 +77,7 @@ export function BrazilMap({
 
       {unmapped > 0 ? (
         <p className="text-center text-[11px] leading-tight text-muted-foreground">
-          Fora do mapa (sem UF/Exterior): {brlCompact(unmapped)}
+          Fora do mapa: {brlCompact(unmapped)}
         </p>
       ) : null}
     </div>
@@ -99,13 +85,13 @@ export function BrazilMap({
 }
 
 function ringPath(
-  ring: MapPoint[],
+  ring: number[][],
   xScale: (value: number) => number | undefined,
   yScale: (value: number) => number | undefined,
 ): string {
   const commands = ring.flatMap((point, index) => {
-    const x = xScale(point.x)
-    const y = yScale(point.y)
+    const x = xScale(point[0])
+    const y = yScale(point[1])
     if (x === undefined || y === undefined) return []
     return [`${index === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`]
   })
@@ -119,38 +105,25 @@ function MapBackground() {
 
   return (
     <g pointerEvents="none">
-      {MAP_STATES.map(state => (
-        <path
-          key={state.uf}
-          d={state.polygons
-            .map(polygon =>
-              polygon.map(ring => ringPath(ring, xScale, yScale)).join(' '),
-            )
-            .join(' ')}
-          fill="var(--secondary)"
-          fillRule="evenodd"
-          stroke="var(--muted-foreground)"
-          strokeOpacity={0.4}
-          strokeWidth={1}
-        />
-      ))}
+      {MAP_STATES.map(state => {
+        const region = regionOfUf(state.uf)
+        const fill = REGION_FILL[region] ?? 'var(--secondary)'
+        return (
+          <path
+            key={state.uf}
+            d={state.polygons
+              .map(polygon =>
+                polygon.map(ring => ringPath(ring, xScale, yScale)).join(' '),
+              )
+              .join(' ')}
+            fill={fill}
+            fillRule="evenodd"
+            stroke="var(--muted-foreground)"
+            strokeOpacity={0.4}
+            strokeWidth={1}
+          />
+        )
+      })}
     </g>
-  )
-}
-
-function StateTooltip({ active, payload, valueFormat }: StateTooltipProps) {
-  const item = payload?.[0]?.payload
-  if (!active || !item) return null
-
-  return (
-    <div className="grid gap-1 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-medium">{item.uf}</span>
-        <span className="text-muted-foreground">{pct(item.share)}</span>
-      </div>
-      <span className="font-mono font-medium tabular-nums">
-        {valueFormat(item.value)}
-      </span>
-    </div>
   )
 }
