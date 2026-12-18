@@ -1,15 +1,13 @@
-export type StateValue = { state: string; value: number; share: number }
 export type RegionValue = { region: string; value: number; share: number }
-export type StateBubble = {
+type StateBubble = {
   x: number
   y: number
-  z: number
   uf: string
   value: number
-  share: number
 }
 
 import mapData from '@/assets/brazil-ufs.json'
+import { canonicalRegion } from '../../../shared/states'
 
 export const BRAZIL_BOUNDS = mapData.brazilBounds as {
   minX: number
@@ -27,30 +25,22 @@ const STATE_CENTROIDS = Object.fromEntries(
   MAP_STATES.map(state => [state.uf, state.centroid]),
 )
 
-import { canonicalState } from '../../../shared/states'
-
-export function stateBubbles(rows: StateValue[]): StateBubble[] {
-  return rows.flatMap(row => {
-    const uf = canonicalState(row.state)
-    const centroid = STATE_CENTROIDS[uf]
-    if (!centroid || row.value <= 0) return []
-    return [
-      {
-        uf,
-        value: row.value,
-        share: row.share,
-        x: centroid.x,
-        y: centroid.y,
-        z: row.value,
-      },
-    ]
-  })
-}
-
-export function unmappedStateValue(rows: StateValue[]): number {
-  return rows.reduce(
-    (total, row) => (STATE_CENTROIDS[row.state] ? total : total + row.value),
-    0,
+export function mapPoints(rows: RegionValue[]): StateBubble[] {
+  return rows.flatMap(row =>
+    MAP_STATES.filter(state => canonicalRegion(state.uf, '') === row.region)
+      .filter(() => row.value > 0)
+      .flatMap(state => {
+        const centroid = STATE_CENTROIDS[state.uf]
+        if (!centroid) return []
+        return [
+          {
+            uf: state.uf,
+            value: row.value,
+            x: centroid.x,
+            y: centroid.y,
+          },
+        ]
+      }),
   )
 }
 
@@ -60,4 +50,11 @@ export const REGION_FILL: Record<string, string> = {
   'Centro-Oeste': 'var(--chart-3)',
   Sudeste: 'var(--chart-4)',
   Sul: 'var(--chart-5)',
+}
+
+export function unmappedRegionValue(rows: RegionValue[]): number {
+  return rows.reduce(
+    (total, row) => (REGION_FILL[row.region] ? total : total + row.value),
+    0,
+  )
 }

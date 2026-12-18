@@ -620,7 +620,6 @@ export function App() {
                     />
                     <BrazilMap
                       rows={snap.byRegion}
-                      mode="region"
                       className="w-[52%] max-w-[300px] min-w-[180px] shrink-0"
                     />
                   </ChartCard>
